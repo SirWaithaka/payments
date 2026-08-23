@@ -34,3 +34,7 @@ go.work.sum
 
 # Go generated files
 *_string.go
+
+# Compiled binary
+examples/daraja/main
+main

@@ -135,6 +135,7 @@ func parameterIDs(params []PaymentRequestParameter) iter.Seq[ParameterID] {
 var PaymentParametersValidator = gorequest.Hook{
 	Name: "tanda.PaymentParametersValidator",
 	Fn: func(r *gorequest.Request) {
+
 		// get and cast request payload
 		payload, ok := r.Params.(RequestPayment)
 		if !ok {
@@ -179,6 +180,10 @@ func (r errResponse) Error() string {
 var ResponseDecoder = gorequest.Hook{
 	Name: "tanda.ResponseDecoder",
 	Fn: func(r *gorequest.Request) {
+
+		if r.Error != nil || r.Response == nil {
+			return
+		}
 		// response formats for non-2xx status codes follow the same format
 		if r.Response.StatusCode < 200 || r.Response.StatusCode >= 300 {
 			response := &errResponse{}

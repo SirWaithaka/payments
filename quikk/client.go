@@ -98,6 +98,17 @@ func (client Client) ChargeRequest(input RequestCharge, ref string, opts ...gore
 	return req, &output
 }
 
+func (client Client) Charge(ctx context.Context, input RequestCharge, ref string) (ResponseDefault, error) {
+
+	req, out := client.ChargeRequest(input, ref)
+	req.WithContext(ctx)
+
+	if err := req.Send(); err != nil {
+		return ResponseDefault{}, err
+	}
+	return *out, nil
+}
+
 func (client Client) PayoutRequest(input RequestPayout, ref string, opts ...gorequest.Option) (*gorequest.Request, *ResponseDefault) {
 	op := gorequest.Operation{
 		Name:   OperationPayout,
@@ -121,6 +132,18 @@ func (client Client) PayoutRequest(input RequestPayout, ref string, opts ...gore
 	req.ApplyOptions(opts...)
 
 	return req, &output
+}
+
+func (client *Client) Payout(ctx context.Context, input RequestPayout, ref string) (ResponseDefault, error) {
+
+	req, out := client.PayoutRequest(input, ref)
+	req.WithContext(ctx)
+
+	if err := req.Send(); err != nil {
+		return ResponseDefault{}, err
+	}
+
+	return *out, nil
 }
 
 func (client Client) TransferRequest(input RequestTransfer, ref string, opts ...gorequest.Option) (*gorequest.Request, *ResponseDefault) {
@@ -148,6 +171,18 @@ func (client Client) TransferRequest(input RequestTransfer, ref string, opts ...
 	return req, &output
 }
 
+func (client *Client) Transfer(ctx context.Context, input RequestTransfer, ref string) (ResponseDefault, error) {
+
+	req, out := client.TransferRequest(input, ref)
+	req.WithContext(ctx)
+
+	if err := req.Send(); err != nil {
+		return ResponseDefault{}, err
+	}
+
+	return *out, nil
+}
+
 func (client Client) BalanceRequest(input RequestAccountBalance, ref string, opts ...gorequest.Option) (*gorequest.Request, *ResponseDefault) {
 	op := gorequest.Operation{
 		Name:   OperationBalance,
@@ -172,6 +207,18 @@ func (client Client) BalanceRequest(input RequestAccountBalance, ref string, opt
 
 	return req, &output
 }
+
+func(client *Client) Balance(ctx context.Context, input RequestAccountBalance, ref string) ( ResponseDefault, error) {
+	req, out := client.BalanceRequest(input, ref)
+	req.WithContext(ctx)
+
+	if err := req.Send(); err != nil{
+		return ResponseDefault{}, err
+	}
+
+	return *out, nil
+}
+
 
 func (client Client) TransactionSearchRequest(input RequestTransactionStatus, ref string, opts ...gorequest.Option) (*gorequest.Request, *ResponseDefault) {
 	op := gorequest.Operation{
@@ -204,6 +251,42 @@ func (client Client) TransactionSearch(ctx context.Context, input RequestTransac
 
 	if err := req.Send(); err != nil {
 		return ResponseDefault{}, err
+	}
+
+	return *out, nil
+}
+
+func (client Client) RefundRequest(input RequestRefund, ref string, opts ...gorequest.Option) (*gorequest.Request, *ResponseRefund) {
+	op := gorequest.Operation{
+		Name:   OperationRefund,
+		Method: http.MethodPost,
+		Path:   EndpointRefund,
+	}
+
+	cfg := gorequest.Config{Endpoint: client.endpoint}
+
+	// build actual payload
+	payload := RequestDefault[RequestRefund]{
+		Data: Data[RequestRefund]{
+			ID:         ref,
+			Type:       "refund",
+			Attributes: input,
+		},
+	}
+
+	output := ResponseRefund{}
+	req := gorequest.New(cfg, op, client.Hooks, nil, payload, &output)
+	req.ApplyOptions(opts...)
+
+	return req, &output
+}
+
+func (client Client) Refund(ctx context.Context, input RequestRefund, ref string) (ResponseRefund, error) {
+	req, out := client.RefundRequest(input, ref)
+	req.WithContext(ctx)
+
+	if err := req.Send(); err != nil {
+		return ResponseRefund{}, err
 	}
 
 	return *out, nil

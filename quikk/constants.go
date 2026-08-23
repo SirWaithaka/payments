@@ -7,6 +7,7 @@ const (
 	OperationTransfer          = "transfer"
 	OperationBalance           = "balance"
 	OperationTransactionSearch = "transaction_search"
+	OperationRefund            = "refund"
 	OperationSearch            = "search"
 )
 
@@ -20,4 +21,5 @@ const (
 	EndpointTransfer          = "/v1/mpesa/transfers"
 	EndpointBalance           = "/v1/mpesa/searches/balance"
 	EndpointTransactionSearch = "/v1/mpesa/searches/transaction"
+	EndpointRefund            = "/v1/mpesa/refunds"
 )

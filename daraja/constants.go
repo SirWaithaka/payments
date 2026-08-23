@@ -13,6 +13,7 @@ const (
 	EndpointB2cPayment        = "/mpesa/b2c/v3/paymentrequest"
 	EndpointB2bPayment        = "/mpesa/b2b/v1/paymentrequest"
 	EndpointQueryOrgInfo      = "/sfcverify/v1/query/info"
+	EndpointQRCode            = "/mpesa/qrcode/v1/generate"
 )
 
 const (
@@ -24,4 +25,5 @@ const (
 	OperationBalance           = "balance"
 	OperationTransactionStatus = "search"
 	OperationQueryOrgInfo      = "org_info_query"
+	OperationQRCode            = "qrcode"
 )

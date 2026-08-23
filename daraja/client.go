@@ -228,6 +228,35 @@ func (client Client) B2B(ctx context.Context, payload RequestB2B) (ResponseB2B, 
 	return *out, nil
 }
 
+func (client Client) QRCodeRequest(input RequestQRCode, opts ...gorequest.Option) (*gorequest.Request, *ResponseQRCode) {
+	op := gorequest.Operation{
+		Name:   OperationQRCode,
+		Method: http.MethodPost,
+		Path:   EndpointQRCode,
+	}
+
+	cfg := gorequest.Config{Endpoint: client.endpoint}
+
+	//appending to request option
+	opts = append(opts, gorequest.WithRequestHeader("Content-Type", "application/json"))
+
+	output := &ResponseQRCode{}
+	req := gorequest.New(cfg, op, client.Hooks, nil, input, output)
+	req.ApplyOptions(opts...)
+
+	return req, output
+}
+func (client Client) QRCode(ctx context.Context, payload RequestQRCode) (ResponseQRCode, error) {
+	req, out := client.QRCodeRequest(payload)
+	req.WithContext(ctx)
+
+	if err := req.Send(); err != nil {
+		return ResponseQRCode{}, err
+	}
+
+	return *out, nil
+}
+
 func (client Client) TransactionStatusRequest(input RequestTransactionStatus, opts ...gorequest.Option) (*gorequest.Request, *ResponseTransactionStatus) {
 	op := gorequest.Operation{
 		Name:   OperationTransactionStatus,
