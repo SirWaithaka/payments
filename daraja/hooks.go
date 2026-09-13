@@ -2,16 +2,16 @@ package daraja
 
 import (
 	"fmt"
+	"io"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 
 	jsoniter "github.com/json-iterator/go"
 
 	"github.com/SirWaithaka/gorequest"
 )
-
-type Duration int
 
 // HTTPClient creates an instance of http.Client configured
 // for daraja service.
@@ -42,11 +42,22 @@ var ResponseDecoder = gorequest.Hook{
 	Fn: func(r *gorequest.Request) {
 
 		//avoiding nil-pointer dereference error , gracefully execute during decoding of ResponseDecoder
-		if r.Error != nil || r.Response == nil {
+		if r.Error != nil || r.Response == nil || r.Response.StatusCode == http.StatusNoContent {
 			return
 		}
 		// response formats for non-200 status codes follow the same format
 		if r.Response.StatusCode != http.StatusOK {
+			if !strings.Contains(r.Response.Header.Get("Content-Type"), "application/json") {
+
+				var bodyStr string
+
+				if r.Response.Body != nil {
+					bodyBytes, _ := io.ReadAll(r.Response.Body)
+					bodyStr = string(bodyBytes)
+				}
+				r.Error = fmt.Errorf("daraja returned a HTML page (status %d): %s", r.Response.StatusCode, bodyStr)
+				return
+			}
 			response := &errResponse{}
 			if err := jsoniter.NewDecoder(r.Response.Body).Decode(response); err != nil {
 				r.Error = err
@@ -58,6 +69,7 @@ var ResponseDecoder = gorequest.Hook{
 
 		if err := jsoniter.NewDecoder(r.Response.Body).Decode(r.Data); err != nil {
 			r.Error = err
+			return
 		}
 	},
 }
@@ -84,6 +96,7 @@ func Authenticate(reqFn AuthenticationRequestFunc) gorequest.Hook {
 				expiryTimeInt, err := strconv.Atoi(out.ExpiresIn)
 				if err != nil {
 					r.Error = fmt.Errorf("daraja parse expires in %q: %w", out.ExpiresIn, err)
+					return
 				}
 
 				expiryTime := time.Duration(expiryTimeInt) * time.Second

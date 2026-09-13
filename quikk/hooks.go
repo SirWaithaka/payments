@@ -39,7 +39,7 @@ var ResponseDecoder = gorequest.Hook{
 	Name: "quikk.ResponseDecoder",
 	Fn: func(r *gorequest.Request) {
 
-		if r.Error != nil || r.Response == nil {
+		if r.Error != nil || r.Response == nil || r.Response.StatusCode == http.StatusNoContent {
 			return
 		}
 		// response formats for non-200 status codes follow the same format

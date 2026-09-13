@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"iter"
+	"net/http"
 	"slices"
 
 	jsoniter "github.com/json-iterator/go"
@@ -181,7 +182,7 @@ var ResponseDecoder = gorequest.Hook{
 	Name: "tanda.ResponseDecoder",
 	Fn: func(r *gorequest.Request) {
 
-		if r.Error != nil || r.Response == nil {
+		if r.Error != nil || r.Response == nil || r.Response.StatusCode == http.StatusNoContent {
 			return
 		}
 		// response formats for non-2xx status codes follow the same format
