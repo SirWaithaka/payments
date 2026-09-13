@@ -594,6 +594,17 @@ type ResponseOrgInfoQuery struct {
 	ChargeProfileID       string `json:"ChargeProfileID"`
 }
 
+type ResponseQRCode struct {
+	//use to return the transaction type
+	ResponseCode string `json:"ResponseCode"`
+
+	//This is a description of the state of the transaction
+	ResponseDescription string `json:"ResponseDescription"`
+
+	//the QRCode image - alphanumeric string containing the qrcode image
+	QRCode string `json:"QRCode"`
+}
+
 // WEBHOOK REQUEST MODELS
 
 type WebhookRequestDirectC2B struct {
@@ -638,6 +649,29 @@ type WebhookRequestDirectC2B struct {
 
 	//The customer's first name is as per the M-Pesa register. This parameter can be empty
 	FirstName string `json:"FirstName"`
+}
+
+type RequestQRCode struct {
+
+	//This is the name of the company/ Merchant's name (i.e Supermarket Name)
+	MerchantName string `json:"MerchantName"`
+
+	//This is the Transaction's Reference number
+	ReferenceNumber string `json:"RefNo"`
+
+	//This is the total amount for the Sale/ transaction
+	Amount int `json:"Amount"`
+
+	//This is the Transaction type for the specific transaction. Supported transactions include
+	//BG: Pay Merchant (Buy Goods) , WA: Withdraw Cash at Agent Till, PB: Paybill or Business number.
+	//SM: Send Money(Mobile number), SB: Sent to Business. Business number CPI in MSISDN format.
+	TransactionCode string `json:"TrxCode"`
+
+	//This may be the Phone Numbers,Business number, paybill or Till numbers-> CreditPArtyIdentifier
+	CPI string `json:"CPI"`
+
+	//This is the size of the QRCode image in pixels
+	Size string `json:"Size"`
 }
 
 type WebhookRequestC2BValidation = WebhookRequestDirectC2B

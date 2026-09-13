@@ -416,3 +416,47 @@ func TestClient_QueryOrgInfo(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, res.ResponseCode, daraja.SuccessSubmission)
 }
+
+func TestClient_QRCodeRequest(t *testing.T) {
+	endpoint := "http://foo.bar"
+	client := daraja.New(daraja.Config{Endpoint: endpoint})
+
+	t.Run("test that the request is built correctly", func(t *testing.T) {
+		payload := daraja.RequestQRCode{
+			MerchantName:    "Test Merchant",
+			ReferenceNumber: "REF12345",
+			Amount:          100,
+			TransactionCode: "BG",
+			CPI:             "000000",
+			Size:            "300",
+		}
+		req, _ := client.QRCodeRequest(payload)
+
+		// check payload is set in request
+		assert.Equal(t, req.Params, payload)
+		// check request api url
+		url := endpoint + daraja.EndpointQRCode
+		assert.Equal(t, req.Request.URL.String(), url)
+		// check content-type
+		assert.Equal(t, req.Request.Header.Get("Content-Type"), "application/json")
+	})
+}
+
+func TestClient_QRCode(t *testing.T) {
+	// create a mock test server
+	mux := http.NewServeMux()
+	mux.HandleFunc(daraja.EndpointQRCode, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"ResponseCode":"00","ResponseDescription":"Success","QRCode":"iVBORw0KGgoAAAAN..."}`))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	client := daraja.New(daraja.Config{Endpoint: server.URL})
+	res, err := client.QRCode(t.Context(), daraja.RequestQRCode{})
+
+	assert.NoError(t, err)
+	assert.Equal(t, res.ResponseCode, "00")
+	assert.NotEmpty(t, res.QRCode)
+}

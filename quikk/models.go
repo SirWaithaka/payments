@@ -76,6 +76,17 @@ type RequestTransfer struct {
 	PostedAt          string  `json:"posted_at"`
 }
 
+// RequestRefund describes the payload to refund an earlier transaction.
+// The refund is identified by the MPESA transaction ID of the original
+// transaction, which must originate from the given shortcode.
+type RequestRefund struct {
+	// ShortCode is the shortcode from which the original transaction was initiated
+	ShortCode string `json:"short_code"`
+
+	// OriginTxnID is the MPESA transaction ID of the original transaction being refunded
+	OriginTxnID string `json:"origin_txn_id"`
+}
+
 // RESPONSE MODELS
 
 // meta response can be embedded in any other type of response
@@ -100,6 +111,17 @@ type ResponseDefault struct {
 		Attributes struct {
 			ResourceID string `json:"resource_id"`
 		} `json:"attributes"`
+	} `json:"data,omitempty"`
+	Meta *meta `json:"meta,omitempty"`
+}
+
+// ResponseRefund describes the response of a successful refund request.
+// The attributes share the same shape as the refund webhook attributes.
+type ResponseRefund struct {
+	Data *struct {
+		ID         string                  `json:"id"`
+		Type       string                  `json:"type"`
+		Attributes WebhookAttributesRefund `json:"attributes"`
 	} `json:"data,omitempty"`
 	Meta *meta `json:"meta,omitempty"`
 }

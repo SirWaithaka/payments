@@ -38,6 +38,10 @@ func (r errorResponse) Error() string {
 var ResponseDecoder = gorequest.Hook{
 	Name: "quikk.ResponseDecoder",
 	Fn: func(r *gorequest.Request) {
+
+		if r.Error != nil || r.Response == nil || r.Response.StatusCode == http.StatusNoContent {
+			return
+		}
 		// response formats for non-200 status codes follow the same format
 		if r.Response.StatusCode != http.StatusOK {
 			statusError := fmt.Errorf("status code: %d", r.Response.StatusCode)

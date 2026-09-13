@@ -16,21 +16,26 @@ _Last updated: Aug 16, 2025_
     - [x] B2B
     - [x] Transaction Status
     - [x] Account Balance
-    - [ ] Reversal
-    - [X] Org Name check
+    - [x] Reversal
+    - [x] Org Name check
 - [x] Quikk
     - [x] C2B Stk
     - [x] B2C
     - [x] B2B
     - [x] Transaction Status
     - [x] Account Balance
-    - [ ] Refund
+    - [x] Refund
+    - [ ] Webhook Verification & Parsing
 - [ ] Tanda
     - [x] Payment Requests
     - [x] Transaction Status
-- [ ] JamboPay
+    - [ ] Utility Vouchers & Cash-In/Cash-Out
 - [ ] Airtel Money
-- [ ] Pesalink
+- [ ] PesaLink (IPSL)
+- [ ] JamboPay
+- [ ] NCBA Bank Open Banking
+- [ ] DTB (Diamond Trust Bank) Open API
+- [ ] Equity Bank (Eazzy API)
 
 ## Payments SDK
 The sdk is a Go wrapper around the listed payments apis, which provides a simple interface to interact with them.

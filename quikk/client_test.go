@@ -69,6 +69,17 @@ func TestClient_BalanceRequest(t *testing.T) {
 	assert.Equal(t, req.Request.URL.String(), endpoint+quikk2.EndpointBalance)
 }
 
+func TestClient_RefundRequest(t *testing.T) {
+	endpoint := "http://foo.bar"
+
+	requestID := xid.New().String()
+	client := quikk2.New(quikk2.Config{Endpoint: endpoint})
+	req, _ := client.RefundRequest(quikk2.RequestRefund{}, requestID)
+
+	// check endpoint
+	assert.Equal(t, req.Request.URL.String(), endpoint+quikk2.EndpointRefund)
+}
+
 // TEST SUITES FOR REQUEST EXECUTORS
 
 func TestClient_TransactionSearch(t *testing.T) {
@@ -89,4 +100,41 @@ func TestClient_TransactionSearch(t *testing.T) {
 
 	assert.NoError(t, err)
 	assert.Equal(t, res.Data.Attributes.ResourceID, resourceID)
+}
+
+func TestClient_Refund(t *testing.T) {
+	originTxnID := xid.New().String()
+
+	// create a mock test server
+	mux := http.NewServeMux()
+	mux.HandleFunc(quikk2.EndpointRefund, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(fmt.Sprintf(`{"data":{"id":"12345","type":"refund","attributes":{"txn_id":"NH90HBCXII","origin_txn_id":"%s","amount":450,"response_id":"AG_20190808_000051f18a81f3aee279"}}}`, originTxnID)))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	client := quikk2.New(quikk2.Config{Endpoint: server.URL})
+	res, err := client.Refund(t.Context(), quikk2.RequestRefund{}, xid.New().String())
+
+	assert.NoError(t, err)
+	assert.Equal(t, res.Data.Attributes.OriginTxnID, originTxnID)
+}
+
+func TestClient_Charge(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc(quikk2.EndpointCharge, func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"data":{"id":"12345","type":"charge"}}`))
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	client := quikk2.New(quikk2.Config{Endpoint: server.URL})
+	res, err := client.Charge(t.Context(), quikk2.RequestCharge{}, xid.New().String())
+
+	assert.NoError(t, err)
+	assert.Equal(t, res.Data.Type, "charge")
 }
